@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Enchanted Wall · University of Sydney</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --gold: #c9a227;
+    --gold-light: #f0d060;
+    --deep-navy: #0d1117;
+    --navy: #12192b;
+    --dark-blue: #1a2540;
+    --gryffindor: #740001;
+    --hufflepuff: #ecb939;
+    --ravenclaw: #0e1a40;
+    --slytherin: #1a472a;
+    --stone: #8b7355;
+    --parchment: #f4e8c1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Crimson Text', Georgia, serif;
+    background: var(--deep-navy);
+    color: var(--parchment);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Starfield background ── */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(1px 1px at 20% 30%, rgba(201,162,39,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(240,208,96,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 70%, rgba(201,162,39,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 15%, rgba(240,208,96,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, rgba(201,162,39,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 45%, rgba(255,255,255,0.25) 0%, transparent 100%);
+  }
+
+  /* ── Animated magic particles ── */
+  .particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .particle {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: var(--gold-light); opacity: 0;
+    animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  /* ── Layout ── */
+  .app {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%; text-align: center; padding: 2.5rem 1rem 1.5rem;
+    border-bottom: 1px solid rgba(201,162,39,0.3);
+    background: linear-gradient(180deg, rgba(13,17,23,0.95) 0%, transparent 100%);
+    position: relative;
+  }
+  header::before {
+    content: '✦ ✧ ✦ ✧ ✦';
+    display: block; color: var(--gold); font-size: 0.75rem;
+    letter-spacing: 0.8rem; margin-bottom: 0.8rem; opacity: 0.6;
+  }
+  .header-title {
+    font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900; color: var(--gold);
+    text-shadow: 0 0 30px rgba(201,162,39,0.5), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.05em; line-height: 1.2;
+  }
+  .header-sub {
+    font-family: 'Crimson Text', serif; font-style: italic;
+    color: rgba(244,232,193,0.7); font-size: clamp(0.85rem, 2vw, 1.05rem);
+    margin-top: 0.4rem; letter-spacing: 0.05em;
+  }
+  .house-strip {
+    display: flex; justify-content: center; gap: 0; margin-top: 1.2rem;
+  }
+  .house-dot {
+    width: 60px; height: 4px;
+    border-radius: 2px; margin: 0 3px;
+  }
+
+  /* ── Main container ── */
+  main {
+    width: 100%; max-width: 700px;
+    padding: 2rem 1.2rem 3rem;
+    display: flex; flex-direction: column; gap: 2rem;
+  }
+
+  /* ── Section card ── */
+  .section-card {
+    background: linear-gradient(135deg, rgba(26,37,64,0.85) 0%, rgba(18,25,43,0.9) 100%);
+    border: 1px solid rgba(201,162,39,0.25);
+    border-radius: 4px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), inset 0 0 60px rgba(201,162,39,0.03);
+  }
+  .section-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .section-card.gryffindor-accent::before { background: var(--gryffindor); }
+  .section-card.hufflepuff-accent::before { background: var(--hufflepuff); }
+  .section-card.ravenclaw-accent::before { background: #3b5998; }
+  .section-card.slytherin-accent::before { background: var(--slytherin); }
+  .section-card.gold-accent::before { background: linear-gradient(90deg, var(--gryffindor), var(--hufflepuff), #3b5998, var(--slytherin)); }
+
+  .section-label {
+    font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 700;
+    color: var(--gold); letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 0.5rem; opacity: 0.8;
+  }
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--gold-light); margin-bottom: 1rem;
+    text-shadow: 0 0 20px rgba(201,162,39,0.3);
+  }
+
+  /* ── Step indicator ── */
+  .step-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font-family: 'Cinzel', serif; font-size: 0.75rem; font-weight: 700;
+    margin-right: 0.6rem; flex-shrink: 0;
+  }
+  .step-header { display: flex; align-items: center; margin-bottom: 1rem; }
+
+  /* ── Emoji grid ── */
+  .emoji-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem;
+  }
+  .emoji-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(201,162,39,0.2);
+    border-radius: 4px; padding: 0.6rem 0.2rem;
+    font-size: 1.6rem; cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  }
+  .emoji-btn span.label {
+    font-family: 'Crimson Text', serif; font-size: 0.6rem;
+    color: rgba(244,232,193,0.5); text-align: center; line-height: 1.2;
+  }
+  .emoji-btn:hover {
+    border-color: var(--gold); background: rgba(201,162,39,0.12);
+    transform: scale(1.06);
+  }
+  .emoji-btn.selected {
+    border-color: var(--gold-light);
+    background: rgba(201,162,39,0.2);
+    box-shadow: 0 0 12px rgba(201,162,39,0.4);
+    transform: scale(1.08);
+  }
+
+  /* ── Color palette ── */
+  .color-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem;
+  }
+  .color-btn {
+    aspect-ratio: 1; border-radius: 4px; cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease; position: relative;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 0.2rem;
+    overflow: hidden;
+  }
+  .color-btn span {
+    font-family: 'Crimson Text', serif; font-size: 0.55rem;
+    color: rgba(255,255,255,0.8); text-align: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    line-height: 1.2; position: relative; z-index: 1;
+  }
+  .color-btn:hover { transform: scale(1.08); border-color: rgba(255,255,255,0.5); }
+  .color-btn.selected {
+    border-color: white;
+    box-shadow: 0 0 15px rgba(255,255,255,0.4);
+    transform: scale(1.1);
+  }
+
+  /* ── Language greeting ── */
+  .lang-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;
+  }
+  .lang-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(201,162,39,0.2);
+    border-radius: 4px; padding: 0.6rem 0.8rem;
+    cursor: pointer; text-align: left;
+    transition: all 0.2s ease;
+    display: flex; flex-direction: column; gap: 0.1rem;
+  }
+  .lang-greeting {
+    font-family: 'Crimson Text', serif; font-size: 1rem;
+    color: var(--parchment); font-weight: 600;
+  }
+  .lang-label {
+    font-size: 0.65rem; color: rgba(244,232,193,0.45);
+    font-family: 'Crimson Text', serif; font-style: italic;
+  }
+  .lang-btn:hover {
+    border-color: var(--gold); background: rgba(201,162,39,0.1);
+  }
+  .lang-btn.selected {
+    border-color: var(--gold-light); background: rgba(201,162,39,0.18);
+    box-shadow: 0 0 10px rgba(201,162,39,0.3);
+  }
+
+  /* ── Submit button ── */
+  .cast-btn {
+    width: 100%; padding: 1rem;
+    font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 700;
+    letter-spacing: 0.15em; color: var(--deep-navy);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    background-size: 200% 100%;
+    border: none; border-radius: 4px; cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(201,162,39,0.4);
+    position: relative; overflow: hidden;
+  }
+  .cast-btn:hover {
+    background-position: 100% 0;
+    box-shadow: 0 6px 30px rgba(201,162,39,0.6);
+    transform: translateY(-1px);
+  }
+  .cast-btn:disabled {
+    opacity: 0.4; cursor: not-allowed; transform: none;
+  }
+  .cast-btn::before {
+    content: '🪄 '; font-size: 1rem;
+  }
+
+  /* ── Result display ── */
+  .result-display {
+    display: none; text-align: center; padding: 1.5rem;
+    animation: appear 0.6s ease;
+  }
+  @keyframes appear {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .result-display.show { display: block; }
+
+  .result-emoji-big { font-size: 4rem; margin-bottom: 0.5rem; display: block; }
+  .result-color-swatch {
+    width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 0.5rem;
+    border: 3px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 20px currentColor;
+  }
+  .result-greeting {
+    font-family: 'Cinzel', serif; font-size: 1.5rem;
+    color: var(--gold-light); text-shadow: 0 0 20px rgba(201,162,39,0.6);
+    margin: 0.5rem 0;
+  }
+  .result-msg {
+    font-family: 'Crimson Text', serif; font-style: italic;
+    color: rgba(244,232,193,0.7); font-size: 0.95rem;
+    margin-top: 0.5rem;
+  }
+  .magic-sparks {
+    font-size: 1.5rem; letter-spacing: 0.5rem;
+    animation: sparkle 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes sparkle {
+    from { opacity: 0.5; text-shadow: none; }
+    to { opacity: 1; text-shadow: 0 0 10px rgba(201,162,39,0.8); }
+  }
+
+  /* ── Live wall preview ── */
+  .wall-preview {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(201,162,39,0.15);
+    border-radius: 4px; padding: 1rem;
+    min-height: 80px; position: relative; overflow: hidden;
+  }
+  .wall-label {
+    font-family: 'Crimson Text', serif; font-style: italic;
+    font-size: 0.75rem; color: rgba(244,232,193,0.4);
+    text-align: center; margin-bottom: 0.6rem;
+  }
+  .wall-bubbles {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center;
+    min-height: 40px;
+  }
+  .wall-bubble {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(201,162,39,0.2);
+    border-radius: 20px; padding: 0.25rem 0.6rem;
+    font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem;
+    animation: bubble-in 0.4s ease;
+  }
+  @keyframes bubble-in {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .bubble-color-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block; flex-shrink: 0;
+  }
+
+  /* ── QR code section ── */
+  .qr-section {
+    text-align: center;
+  }
+  .qr-wrapper {
+    display: inline-flex; flex-direction: column; align-items: center;
+    background: rgba(244,232,193,0.95);
+    border-radius: 8px; padding: 1.2rem;
+    box-shadow: 0 0 40px rgba(201,162,39,0.3);
+    border: 2px solid var(--gold);
+  }
+  #qrcode canvas, #qrcode img {
+    display: block;
+  }
+  .qr-caption {
+    font-family: 'Cinzel', serif; font-size: 0.65rem;
+    color: var(--deep-navy); letter-spacing: 0.1em;
+    margin-top: 0.6rem; text-align: center;
+    font-weight: 700;
+  }
+  .qr-instruction {
+    font-family: 'Crimson Text', serif; font-style: italic;
+    color: rgba(244,232,193,0.6); font-size: 0.85rem;
+    margin-top: 0.8rem; text-align: center;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 1.5rem;
+    font-family: 'Crimson Text', serif; font-style: italic;
+    color: rgba(244,232,193,0.3); font-size: 0.8rem;
+    border-top: 1px solid rgba(201,162,39,0.1);
+    width: 100%;
+  }
+
+  /* ── Reset btn ── */
+  .reset-btn {
+    background: none; border: 1px solid rgba(201,162,39,0.3);
+    color: rgba(244,232,193,0.6); padding: 0.5rem 1.2rem;
+    font-family: 'Crimson Text', serif; font-style: italic;
+    border-radius: 3px; cursor: pointer; font-size: 0.9rem;
+    margin-top: 1rem; transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--gold); color: var(--parchment); }
+
+  /* Mobile adjustments */
+  @media (max-width: 480px) {
+    .emoji-grid { grid-template-columns: repeat(4, 1fr); }
+    .lang-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="particles" id="particles"></div>
+
+<div class="app">
+  <header>
+    <div class="header-title">⚡ The Enchanted Wall</div>
+    <div class="header-sub">University of Sydney Quadrangle · Multicultural Mood Map</div>
+    <div class="house-strip">
+      <div class="house-dot" style="background:#740001"></div>
+      <div class="house-dot" style="background:#ecb939"></div>
+      <div class="house-dot" style="background:#3b5998"></div>
+      <div class="house-dot" style="background:#1a472a"></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Step 1: Emoji -->
+    <div class="section-card gryffindor-accent">
+      <div class="step-header">
+        <div class="step-badge">1</div>
+        <div class="section-title">How do you feel right now?</div>
+      </div>
+      <div class="emoji-grid" id="emojiGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Step 2: Color -->
+    <div class="section-card hufflepuff-accent">
+      <div class="step-header">
+        <div class="step-badge">2</div>
+        <div class="section-title">Pick your colour</div>
+      </div>
+      <div class="color-grid" id="colorGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Step 3: Language greeting -->
+    <div class="section-card ravenclaw-accent">
+      <div class="step-header">
+        <div class="step-badge">3</div>
+        <div class="section-title">Say hello in your language</div>
+      </div>
+      <div class="lang-grid" id="langGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Cast spell button -->
+    <button class="cast-btn" id="castBtn" disabled onclick="castSpell()">
+      Cast Your Spell onto the Wall
+    </button>
+
+    <!-- Result -->
+    <div class="section-card gold-accent result-display" id="resultCard">
+      <div class="magic-sparks">✨ ✦ ✨</div>
+      <div id="resultEmoji" class="result-emoji-big"></div>
+      <div id="resultColorSwatch" class="result-color-swatch"></div>
+      <div id="resultGreeting" class="result-greeting"></div>
+      <div class="result-msg">Your magic is now part of the Wall 🪄</div>
+      <button class="reset-btn" onclick="resetAll()">✦ Cast again</button>
+    </div>
+
+    <!-- Live wall preview -->
+    <div class="section-card">
+      <div class="section-label">Live Wall · Quadrangle</div>
+      <div class="wall-label">Contributions from students passing through…</div>
+      <div class="wall-bubbles" id="wallBubbles"></div>
+    </div>
+
+    <!-- QR Code -->
+    <div class="section-card qr-section">
+      <div class="section-label">Share the Magic</div>
+      <div class="section-title" style="margin-bottom:1rem;">Scan to join the Wall</div>
+      <div class="qr-wrapper">
+        <div id="qrcode"></div>
+        <div class="qr-caption">THE ENCHANTED WALL<br>University of Sydney</div>
+      </div>
+      <div class="qr-instruction">
+        Scan this QR code at the Quadrangle arch<br>
+        No app · No login · Under 10 seconds
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    IDEA9106 Design Thinking · A2b · University of Sydney · S1 2026<br>
+    "The Sorting Hat knows your culture. The Wall lets you share it." 🪄
+  </footer>
+</div>
+
+<script>
+// ── Data ──
+const EMOJIS = [
+  { e: '😊', label: 'Happy' },
+  { e: '😌', label: 'Calm' },
+  { e: '🤩', label: 'Excited' },
+  { e: '😴', label: 'Tired' },
+  { e: '🤔', label: 'Curious' },
+  { e: '😅', label: 'Stressed' },
+  { e: '🥰', label: 'Grateful' },
+  { e: '😎', label: 'Cool' },
+  { e: '🌟', label: 'Inspired' },
+  { e: '🍵', label: 'Cosy' },
+];
+
+const COLORS = [
+  { hex: '#740001', name: 'Gryffindor\nRed' },
+  { hex: '#ecb939', name: 'Hufflepuff\nGold' },
+  { hex: '#0e3a6e', name: 'Ravenclaw\nBlue' },
+  { hex: '#1a472a', name: 'Slytherin\nGreen' },
+  { hex: '#9b59b6', name: 'Lavender' },
+  { hex: '#e67e22', name: 'Amber' },
+  { hex: '#16a085', name: 'Teal' },
+  { hex: '#c0392b', name: 'Scarlet' },
+  { hex: '#2980b9', name: 'Sapphire' },
+  { hex: '#f4e8c1', name: 'Parchment' },
+];
+
+const LANGS = [
+  { greeting: 'Hello', lang: 'English' },
+  { greeting: '你好', lang: 'Mandarin' },
+  { greeting: 'Hola', lang: 'Spanish' },
+  { greeting: 'こんにちは', lang: 'Japanese' },
+  { greeting: 'Bonjour', lang: 'French' },
+  { greeting: '안녕하세요', lang: 'Korean' },
+  { greeting: 'مرحبا', lang: 'Arabic' },
+  { greeting: 'नमस्ते', lang: 'Hindi' },
+  { greeting: 'Xin chào', lang: 'Vietnamese' },
+  { greeting: 'Ciao', lang: 'Italian' },
+  { greeting: 'Olá', lang: 'Portuguese' },
+  { greeting: 'Γεια σου', lang: 'Greek' },
+];
+
+// ── State ──
+let selected = { emoji: null, color: null, lang: null };
+
+// ── Seed wall with sample bubbles ──
+const sampleBubbles = [
+  { emoji: '😊', color: '#ecb939', greeting: '你好' },
+  { emoji: '🤩', color: '#1a472a', greeting: 'Hello' },
+  { emoji: '🌟', color: '#9b59b6', greeting: '안녕하세요' },
+  { emoji: '😌', color: '#0e3a6e', greeting: 'Bonjour' },
+  { emoji: '🥰', color: '#740001', greeting: 'Hola' },
+];
+
+// ── Build UI ──
+function buildEmojiGrid() {
+  const grid = document.getElementById('emojiGrid');
+  EMOJIS.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'emoji-btn';
+    btn.innerHTML = `${item.e}<span class="label">${item.label}</span>`;
+    btn.onclick = () => selectEmoji(i, btn, item.e);
+    grid.appendChild(btn);
+  });
+}
+
+function buildColorGrid() {
+  const grid = document.getElementById('colorGrid');
+  COLORS.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'color-btn';
+    btn.style.background = c.hex;
+    btn.title = c.name.replace('\n', ' ');
+    btn.innerHTML = `<span>${c.name}</span>`;
+    btn.onclick = () => selectColor(i, btn, c.hex);
+    grid.appendChild(btn);
+  });
+}
+
+function buildLangGrid() {
+  const grid = document.getElementById('langGrid');
+  LANGS.forEach((l, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'lang-btn';
+    btn.innerHTML = `<span class="lang-greeting">${l.greeting}</span><span class="lang-label">${l.lang}</span>`;
+    btn.onclick = () => selectLang(i, btn, l);
+    grid.appendChild(btn);
+  });
+}
+
+function selectEmoji(i, btn, emoji) {
+  document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected.emoji = emoji;
+  checkReady();
+}
+
+function selectColor(i, btn, hex) {
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected.color = hex;
+  checkReady();
+}
+
+function selectLang(i, btn, lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected.lang = lang;
+  checkReady();
+}
+
+function checkReady() {
+  const btn = document.getElementById('castBtn');
+  btn.disabled = !(selected.emoji && selected.color && selected.lang);
+}
+
+function castSpell() {
+  // Show result
+  const card = document.getElementById('resultCard');
+  document.getElementById('resultEmoji').textContent = selected.emoji;
+  document.getElementById('resultColorSwatch').style.background = selected.color;
+  document.getElementById('resultColorSwatch').style.boxShadow = `0 0 20px ${selected.color}`;
+  document.getElementById('resultGreeting').textContent = selected.lang.greeting;
+  card.classList.add('show');
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  // Add to wall
+  addToWall(selected.emoji, selected.color, selected.lang.greeting);
+
+  // Trigger particles burst
+  burstParticles();
+}
+
+function addToWall(emoji, color, greeting) {
+  const bubbles = document.getElementById('wallBubbles');
+  const b = document.createElement('div');
+  b.className = 'wall-bubble';
+  b.innerHTML = `<span class="bubble-color-dot" style="background:${color}"></span>${emoji} ${greeting}`;
+  bubbles.appendChild(b);
+  // keep max 12
+  while (bubbles.children.length > 12) bubbles.removeChild(bubbles.firstChild);
+}
+
+function resetAll() {
+  selected = { emoji: null, color: null, lang: null };
+  document.querySelectorAll('.emoji-btn, .color-btn, .lang-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('castBtn').disabled = true;
+  document.getElementById('resultCard').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Particles ──
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    p.style.opacity = 0;
+    const hue = [45, 50, 55, 200, 280][Math.floor(Math.random() * 5)];
+    p.style.background = `hsl(${hue}, 80%, 70%)`;
+    container.appendChild(p);
+  }
+}
+
+function burstParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = (30 + Math.random() * 40) + '%';
+    p.style.animationDuration = (2 + Math.random() * 3) + 's';
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+    p.style.background = ['#c9a227','#f0d060','#fff','#ecb939'][Math.floor(Math.random()*4)];
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+// ── QR Code ──
+function generateQR() {
+  const url = window.location.href;
+  new QRCode(document.getElementById('qrcode'), {
+    text: url,
+    width: 180,
+    height: 180,
+    colorDark: '#0d1117',
+    colorLight: '#f4e8c1',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+// ── Init ──
+buildEmojiGrid();
+buildColorGrid();
+buildLangGrid();
+createParticles();
+
+// Seed wall bubbles
+setTimeout(() => {
+  sampleBubbles.forEach((b, i) => {
+    setTimeout(() => addToWall(b.emoji, b.color, b.greeting), i * 400);
+  });
+}, 500);
+
+// QR code
+window.addEventListener('load', generateQR);
+</script>
+</body>
+</html>
